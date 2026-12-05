@@ -16,7 +16,6 @@ Cascade Crest publishes **Oregon disclosures and screening criteria** on this si
 | `NEXT_PUBLIC_SCREENING_INVITE_URL` | Applicant invite on `/apply` |
 | `SCREENING_INVITE_URL` | Server-side fallback (same URL) |
 | `SCREENING_FEE_DISCLOSURE` | Fee text on `/apply` (ORS 90.295) |
-| `ADMIN_SECRET` | Landlord sign-in for `/admin` (set in Vercel only) |
 
 ## 3. Where data lives
 

@@ -1,0 +1,5 @@
+# Security contact for cascadecrestllc.com (RFC 9116)
+Contact: mailto:security@cascadecrestllc.com
+Expires: 2027-12-05T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://www.cascadecrestllc.com/.well-known/security.txt

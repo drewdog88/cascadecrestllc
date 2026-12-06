@@ -1,10 +1,58 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { complianceChecklist } from "@/lib/legal-content";
 
 const STORAGE_KEY = "cascade-crest-compliance-checklist";
+
+// Checklist state lives in localStorage; useSyncExternalStore keeps React in
+// sync with it (and with other tabs) without setState inside an effect.
+const listeners = new Set<() => void>();
+// Fallback when localStorage is unavailable (blocked, private mode, quota).
+let memoryValue: string | null = null;
+let storageFailed = false;
+
+function subscribe(callback: () => void) {
+  listeners.add(callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    listeners.delete(callback);
+    window.removeEventListener("storage", callback);
+  };
+}
+
+function readStorage(): string | null {
+  if (storageFailed) return memoryValue;
+  try {
+    return localStorage.getItem(STORAGE_KEY);
+  } catch {
+    storageFailed = true;
+    return memoryValue;
+  }
+}
+
+function writeStorage(value: string) {
+  memoryValue = value;
+  try {
+    localStorage.setItem(STORAGE_KEY, value);
+  } catch {
+    storageFailed = true; /* quota / private mode: keep in memory */
+  }
+  listeners.forEach((l) => l());
+}
+
+function parseChecked(raw: string | null): Record<string, boolean> {
+  if (!raw) return {};
+  try {
+    const value: unknown = JSON.parse(raw);
+    return value && typeof value === "object" && !Array.isArray(value)
+      ? (value as Record<string, boolean>)
+      : {};
+  } catch {
+    return {}; /* ignore corrupt storage */
+  }
+}
 
 type ChecklistItem = (typeof complianceChecklist.sections)[number]["items"][number];
 
@@ -26,24 +74,19 @@ function formatDetail(detail: ChecklistItem["detail"]) {
 }
 
 export function ComplianceChecklist() {
-  const [checked, setChecked] = useState<Record<string, boolean>>({});
+  const raw = useSyncExternalStore(
+    subscribe,
+    readStorage,
+    () => null,
+  );
+  const checked = useMemo(() => parseChecked(raw), [raw]);
 
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setChecked(JSON.parse(raw) as Record<string, boolean>);
-    } catch {
-      /* ignore corrupt storage */
-    }
-  }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(checked));
-    } catch {
-      /* ignore quota / private mode */
-    }
-  }, [checked]);
+  const setItem = useCallback(
+    (key: string, value: boolean) => {
+      writeStorage(JSON.stringify({ ...parseChecked(readStorage()), [key]: value }));
+    },
+    [],
+  );
 
   return (
     <article className="mx-auto max-w-3xl px-6 py-16 sm:px-10 sm:py-24">
@@ -72,12 +115,7 @@ export function ComplianceChecklist() {
                       <input
                         type="checkbox"
                         checked={isChecked}
-                        onChange={(e) =>
-                          setChecked((prev) => ({
-                            ...prev,
-                            [key]: e.target.checked,
-                          }))
-                        }
+                        onChange={(e) => setItem(key, e.target.checked)}
                         className="mt-1 size-4 shrink-0 accent-teal"
                       />
                       <span className={isChecked ? "opacity-60" : undefined}>

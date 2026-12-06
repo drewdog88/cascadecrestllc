@@ -12,13 +12,13 @@
     "process-logo": "node scripts/process-logo.mjs"
   },
   "dependencies": {
-    "next": "16.5.0",
+    "next": "16.4.6",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },
   "optionalDependencies": {
-    "@next/swc-linux-x64-gnu": "16.5.0",
-    "@next/swc-win32-x64-msvc": "16.5.0"
+    "@next/swc-linux-x64-gnu": "16.4.6",
+    "@next/swc-win32-x64-msvc": "16.4.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -26,7 +26,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.5.0",
+    "eslint-config-next": "16.4.6",
     "sharp": "^0.34.2",
     "tailwindcss": "^4",
     "typescript": "^5"
